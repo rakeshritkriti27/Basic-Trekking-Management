@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>User Registration</h2>
+
+<form action="/register" method="POST">
+
+    <label>Name</label><br>
+    <input type="text" name="Name" required><br><br>
+
+    <label>Email</label><br>
+    <input type="email" name="Email" required><br><br>
+
+    <label>Password</label><br>
+    <input type="password" name="Password" required><br><br>
+
+    <label>Phone No.</label><br>
+    <input type="text" name="Phone"><br><br>
+
+    
+    <label>Role</label><br>
+    <select name="role">
+        <option value="user">Trekker</option>
+        <option value="staff">Trek Staff</option>
+    </select><br><br> 
+
+    <input type="submit" value="Register">
+
+</form>
+
+{% endblock %}
