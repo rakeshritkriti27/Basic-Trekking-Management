@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form method="POST">
+Trek Name:<input
+type="text"
+name="name"
+value="{{ selected_trek.name }}"><br>
+
+Location: <input
+type="text"
+name="location"
+value="{{ selected_trek.location }}"><br>
+
+Slots: <input
+type="number"
+name="slots"
+value="{{ selected_trek.available_slots }}"><br>
+
+Difficulty: <select name="difficulty">
+
+    <option value="Easy"
+        {% if selected_trek.difficulty == "Easy" %}selected{% endif %}>
+        Easy
+    </option>
+
+    <option value="Moderate"
+        {% if selected_trek.difficulty == "Moderate" %}selected{% endif %}>
+        Moderate
+    </option>
+
+    <option value="Hard"
+        {% if selected_trek.difficulty == "Hard" %}selected{% endif %}>
+        Hard
+    </option>
+
+</select>
+
+
+<label>Assign Staff</label>
+
+<select name="staff_id">
+
+    <option value="">-- Select Staff --</option>
+
+    {% for s in approved_staff %}
+
+        <option
+            value="{{ s.id }}"
+            {% if selected_trek.staff_id == s.id %}selected{% endif %}
+        >
+            {{ s.name }}
+        </option>
+
+    {% endfor %}
+</select>
+Duration: <input
+type="number"
+name="duration"
+value="{{selected_trek.duration}}"><br>
+
+
+Start Date: <input
+type="date"
+name="start_date"
+value="{{selected_trek.start_date}}"><br>
+
+
+End Date: <input
+type="date"
+name="end_date"
+value="{{selected_trek.end_date}}"><br>
+
+
+Description: <textarea name="description">{{ selected_trek.description }}</textarea><br>
+<input type="submit" value="Update Trek">
+</form>
+{% endblock %}

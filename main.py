@@ -1,10 +1,11 @@
 #trying basic flask app
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 #control folder stores sqlalchemy db info so ...
 from control.database import db #db=an object
 from control import model
-from control.model import user
+from control.model import *
 from control.config import config
+from datetime import datetime, date
 
 
 app=Flask(__name__)
@@ -47,14 +48,24 @@ def login():
     # has value that is passed to form input named "Email" in login.html 
     if try_user is None: #not found in database
         return "User not Found"
+    
+    if try_user.status == "blacklisted":
+        return "Your account has been blacklisted."
+    
     if try_user.password != request.form["Password"]:
         return "Incorrect password"
+
+    session["user_id"] = try_user.id
+    
     if try_user.role.strip().lower() == "admin":
         return redirect(url_for("admin_dash"))
+    
     elif try_user.role.strip().lower()=="staff":
-        if try_user.status.strip().lower() != "approved":
+        if try_user.status.strip().lower() != "active":
             return "Waiting for Admin Approval"
+        
         return redirect(url_for('staff_dash'))
+    
     else:
         return redirect(url_for("user_dash"))
            
@@ -93,22 +104,295 @@ def register():
     db.session.commit()
     return redirect(url_for('login')) #url_for(function_name) or ('relative route..eg: /login')
     
-@app.route('/user')#home
-def user_dash():
-    return render_template("user_dash.html")
 
-@app.route('/admin')#home
+
+@app.route("/admin_dashboard")
 def admin_dash():
-    return render_template("admin_dash.html")
 
-@app.route('/staff')#home
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_user = user.query.get(session["user_id"])
+
+    if current_user.role != "admin":
+        return "Access Denied"
+
+    #TREK
+    trek_search = request.args.get("trek_search")
+
+    if trek_search:
+
+        if trek_search.isdigit():
+
+            all_treks = trek.query.filter_by(id=int(trek_search)).all()
+
+        else:
+
+            all_treks = trek.query.filter(trek.name.contains(trek_search)).all()
+
+    else:
+
+        all_treks = trek.query.all()
+
+    #PENDING STAFF    
+    pending_staff = user.query.filter_by(
+    role="staff",
+    status="pending"
+    ).all()
+    staff_dict={}
+    for t in all_treks:
+        if t.staff_id:
+            s = user.query.get(t.staff_id)
+            staff_dict[t.id] = s.name
+        else:
+            staff_dict[t.id] = "Not Assigned"
+### USER
+    search = request.args.get("search")
+
+    if search:
+
+        if search.isdigit():
+            all_users = user.query.filter_by(id=int(search)).all()
+
+        else:
+            all_users = user.query.filter(user.name.contains(search)).all()
+
+    else:
+        all_users = user.query.all()
+
+####STATS
+    total_users = user.query.filter_by(role="user").count()
+    total_staff = user.query.filter_by(role="staff").count()
+    total_treks = trek.query.count()
+    total_bookings = booking.query.count()
+#### 
+    return render_template(
+        "admin_dash.html",
+        all_treks=all_treks, 
+        pending_staff=pending_staff, 
+        staff_dict=staff_dict,
+        total_users=total_users, 
+        total_staff=total_staff, 
+        total_treks=total_treks, 
+        total_bookings=total_bookings, 
+        all_users=all_users
+    )
+
+
+@app.route('/staff')#staff
 def staff_dash():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_user = user.query.get(session["user_id"])
+
+    if current_user.role != "staff":
+        return "Access Denied"
     return render_template("staff_dash.html")
     
 
-'''@app.route('/login')
-def about():
-    return render_template("login.html")'''
+@app.route("/add_trek", methods=["GET","POST"])
+def add_trek():
 
+    if request.method=="GET":
+        return render_template("add_trek.html")
+
+    start_date = datetime.strptime(
+    request.form["start_date"],
+    "%Y-%m-%d"
+    ).date()
+
+    end_date = datetime.strptime(
+    request.form["end_date"],
+    "%Y-%m-%d"
+    ).date()
+
+    if end_date < start_date:
+        return "End date cannot be before start date."
+
+    if int(request.form["slots"]) <= 0:
+        return "Slots must be greater than zero."
+
+    new_trek= trek(
+    name=request.form["name"],
+    location=request.form["location"],
+    difficulty=request.form["difficulty"],
+    duration=request.form["duration"],
+    available_slots=request.form["slots"],
+    status="Open",
+    start_date=start_date,
+    end_date=end_date,
+    description=request.form["description"]
+    )
+    db.session.add(new_trek)
+    db.session.commit()
+    return redirect(url_for("admin_dash"))
+
+#---------EDIT -------
+@app.route("/edit_trek/<int:trek_id>", methods=["GET", "POST"])
+def edit_trek(trek_id):
+
+    selected_trek = trek.query.get(trek_id)
+    approved_staff = user.query.filter_by(
+    role="staff",
+    status="active").all()
+
+    if request.method == "GET":
+        return render_template("edit_trek.html", selected_trek=selected_trek, approved_staff=approved_staff) #LHS is var name for calling in jinja html and RHS is var which stores query output
+    selected_trek.name = request.form["name"]
+    selected_trek.location = request.form["location"]
+    selected_trek.difficulty = request.form["difficulty"]
+    selected_trek.duration = request.form["duration"]
+    selected_trek.available_slots = request.form["slots"]
+
+    start_date = datetime.strptime(request.form["start_date"],"%Y-%m-%d").date()
+
+    end_date = datetime.strptime(request.form["end_date"],"%Y-%m-%d").date()
+
+    if end_date < start_date:
+        return "End date cannot be before start date."
+
+    selected_trek.start_date = start_date
+    selected_trek.end_date = end_date
+    if end_date < start_date:
+        return "End date cannot be before start date."
+
+    if int(request.form["slots"]) <= 0:
+        return "Slots must be greater than zero."
+
+    if request.form["staff_id"]:
+        selected_trek.staff_id = int(request.form["staff_id"])
+    else:
+        selected_trek.staff_id = None
+
+    selected_trek.description = request.form["description"]
+
+    db.session.commit()
+
+    return redirect(url_for("admin_dash"))
+
+@app.route("/delete_trek/<int:trek_id>")
+def delete_trek(trek_id):
+    selected_trek = trek.query.get(trek_id)
+    db.session.delete(selected_trek)
+    db.session.commit()
+    return redirect(url_for("admin_dash"))
+ 
+   
+@app.route("/approve_staff/<int:user_id>")
+def approve_staff(user_id):
+
+    selected_staff = user.query.get(user_id)
+
+    selected_staff.status = "active"
+
+    db.session.commit()
+
+    return redirect(url_for("admin_dash"))
+
+@app.route("/toggle_user_status/<int:user_id>")
+def toggle_user_status(user_id):
+
+    selected_user = user.query.get_or_404(user_id)
+
+    if selected_user.status == "active":
+        selected_user.status = "blacklisted"
+    else:
+        selected_user.status = "active"
+
+    db.session.commit()
+
+    return redirect(url_for("admin_dash")) 
+
+#USER DASHBOARD
+
+@app.route("/user_dashboard")
+def user_dash():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_user = user.query.get(session["user_id"])
+
+    if current_user.role != "user":
+        return "Access Denied"
+
+    all_treks = trek.query.filter_by(status="Open").all()
+
+    return render_template(
+        "user_dash.html",
+        all_treks=all_treks
+    )
+
+#TREK BOOKING
+@app.route("/book_trek/<int:trek_id>")
+def book_trek(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    selected_trek = trek.query.get_or_404(trek_id)
+
+    if selected_trek.available_slots <= 0:
+        return "No Slots Available"
+
+    existing_booking = booking.query.filter_by(users_id=session["user_id"],trek_id=trek_id).first()
+
+    if existing_booking:
+        return "You have already booked this trek."
+
+    new_booking = booking(
+        users_id=session["user_id"],
+        trek_id=trek_id,
+        booking_date=date.today(),
+        booking_status="Confirmed",
+        payment_status="Pending"
+    )
+
+    db.session.add(new_booking)
+
+    selected_trek.available_slots -= 1
+
+    db.session.commit()
+
+    return redirect(url_for("user_dash"))
+
+
+#user booking history
+@app.route("/my_bookings")
+def my_bookings():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    my_bookings = booking.query.filter_by(
+        users_id=session["user_id"]
+    ).all()
+
+   
+    return render_template(
+        "my_bookings.html",
+        my_bookings=my_bookings
+    )
+#admin booking history
+@app.route("/booking_history")
+def booking_history():
+
+    all_bookings = booking.query.all()
+
+    return render_template(
+        "booking_history.html",
+        all_bookings=all_bookings
+    )
+#logout
+
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    return redirect(url_for("home"))
+
+   
 if __name__=="__main__":
     app.run(debug=True)
