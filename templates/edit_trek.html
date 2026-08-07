@@ -12,6 +12,15 @@ type="text"
 name="location"
 value="{{ selected_trek.location }}"><br>
 
+<label>Status</label>
+
+<select name="status">
+    <option value="Open" {% if selected_trek.status == "Open" %}selected{% endif %}>Open</option>
+    <option value="Closed" {% if selected_trek.status == "Closed" %}selected{% endif %}>Closed</option>
+    <option value="Ongoing" {% if selected_trek.status == "Ongoing" %}selected{% endif %}>Ongoing</option>
+    <option value="Completed" {% if selected_trek.status == "Completed" %}selected{% endif %}>Completed</option>
+</select>
+
 Slots: <input
 type="number"
 name="slots"

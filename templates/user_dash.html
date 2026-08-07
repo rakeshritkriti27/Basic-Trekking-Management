@@ -4,7 +4,28 @@
 
 <h2>User Dashboard</h2>
 
-<a href="{{ url_for('my_bookings') }}">My Bookings</a>
+<a href="{{ url_for('my_bookings') }}">My Bookings</a><br>
+
+<a href="{{ url_for('update_profile') }}">Update Profile</a>
+
+<form method="GET" action="{{ url_for('user_dash') }}">
+
+    <label>Difficulty:</label>
+
+    <select name="difficulty">
+        <option value="">All</option>
+        <option value="Easy">Easy</option>
+        <option value="Moderate">Moderate</option>
+        <option value="Hard">Hard</option>
+    </select>
+
+    <label>Location:</label>
+
+    <input type="text" name="location" placeholder="Enter location">
+
+    <button type="submit">Search</button>
+
+</form>
 
 <table border="1">
 

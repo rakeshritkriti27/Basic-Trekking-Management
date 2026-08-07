@@ -245,6 +245,7 @@ def edit_trek(trek_id):
     selected_trek.difficulty = request.form["difficulty"]
     selected_trek.duration = request.form["duration"]
     selected_trek.available_slots = request.form["slots"]
+    selected_trek.status=request.form["status"]
 
     start_date = datetime.strptime(request.form["start_date"],"%Y-%m-%d").date()
 
@@ -306,7 +307,6 @@ def toggle_user_status(user_id):
     return redirect(url_for("admin_dash")) 
 
 #USER DASHBOARD
-
 @app.route("/user_dashboard")
 def user_dash():
     if "user_id" not in session:
@@ -317,12 +317,47 @@ def user_dash():
     if current_user.role != "user":
         return "Access Denied"
 
-    all_treks = trek.query.filter_by(status="Open").all()
+    difficulty = request.args.get("difficulty")
+    location = request.args.get("location")
+
+    trek_query = trek.query.filter_by(status="Open")
+
+    if difficulty:
+        trek_query = trek_query.filter_by(difficulty=difficulty)
+
+    if location:
+        trek_query = trek_query.filter(
+            trek.location.contains(location)
+        )
+
+    all_treks = trek_query.all()
 
     return render_template(
         "user_dash.html",
         all_treks=all_treks
     )
+
+
+@app.route("/update_profile", methods=["GET", "POST"])
+def update_profile():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_user = user.query.get(session["user_id"])
+
+    if request.method == "GET":
+        return render_template(
+            "update_profile.html",
+            current_user=current_user
+        )
+
+    current_user.name = request.form["name"]
+    current_user.phone = request.form["phone"]
+
+    db.session.commit()
+
+    return redirect(url_for("user_dash"))
 
 #TREK BOOKING
 @app.route("/book_trek/<int:trek_id>")
@@ -331,21 +366,22 @@ def book_trek(trek_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    selected_trek = trek.query.get_or_404(trek_id)
+    selected_trek = trek.query.get(trek_id)
+    if selected_trek.status != "Open":
+        return "This trek is not open for booking."
 
     if selected_trek.available_slots <= 0:
         return "No Slots Available"
 
-    existing_booking = booking.query.filter_by(users_id=session["user_id"],trek_id=trek_id).first()
+    existing_booking = booking.query.filter_by(users_id=session["user_id"],trek_id=trek_id,booking_status="Booked").first()
 
     if existing_booking:
         return "You have already booked this trek."
-
     new_booking = booking(
         users_id=session["user_id"],
         trek_id=trek_id,
         booking_date=date.today(),
-        booking_status="Confirmed",
+        booking_status="Booked",
         payment_status="Pending"
     )
 
@@ -356,6 +392,31 @@ def book_trek(trek_id):
     db.session.commit()
 
     return redirect(url_for("user_dash"))
+
+#cancle booking
+@app.route("/cancel_booking/<int:booking_id>")
+def cancel_booking(booking_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    selected_booking = booking.query.get_or_404(booking_id)
+
+    if selected_booking.users_id != session["user_id"]:
+        return "Access Denied"
+
+    if selected_booking.booking_status == "Cancelled":
+        return "Booking already cancelled"
+
+    selected_booking.booking_status = "Cancelled"
+
+    selected_trek = trek.query.get(selected_booking.trek_id)
+    selected_trek.available_slots += 1
+
+    db.session.commit()
+
+    return redirect(url_for("my_bookings"))
+
 
 
 #user booking history
@@ -369,10 +430,16 @@ def my_bookings():
         users_id=session["user_id"]
     ).all()
 
-   
+    trek_dict = {}
+
+    for b in my_bookings:
+        t = trek.query.get(b.trek_id)
+        trek_dict[b.id] = t
+
     return render_template(
         "my_bookings.html",
-        my_bookings=my_bookings
+        my_bookings=my_bookings,
+        trek_dict=trek_dict
     )
 #admin booking history
 @app.route("/booking_history")
@@ -392,7 +459,6 @@ def logout():
     session.clear()
 
     return redirect(url_for("home"))
-
    
 if __name__=="__main__":
     app.run(debug=True)
