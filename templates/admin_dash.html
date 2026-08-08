@@ -181,6 +181,7 @@
     <th>Name</th>
     <th>Email</th>
     <th>Phone</th>
+    <th>Details</th>
     <th>Status</th>
     <th>Action</th>
 </tr>
@@ -192,6 +193,10 @@
     <td>{{ s.name }}</td>
     <td>{{ s.email }}</td>
     <td>{{ s.phone }}</td>
+    <td>
+    <a href="{{ url_for('staff_details', user_id=s.id) }}">
+        View Details
+    </a></td>
     <td>{{ s.status }}</td>
 
     <td>

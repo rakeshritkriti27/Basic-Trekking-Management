@@ -13,6 +13,8 @@ app.config['SQLALCHEMY_DATABASE_URI']='sqlite:///database.db'
 #can be replaced with external file import
 app.config.from_object(config)
 db.init_app(app)
+with app.app_context():
+    db.create_all()
 
 #predefined admin creation
 def create_admin():
@@ -191,6 +193,74 @@ def admin_dash():
         all_trekkers=all_trekkers, all_staff=all_staff
     )
 
+@app.route("/staff_details/<int:user_id>")
+def staff_details(user_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_user = user.query.get(session["user_id"])
+
+    if current_user.role != "admin":
+        return "Access Denied"
+
+    selected_staff = user.query.get_or_404(user_id)
+
+    if selected_staff.role != "staff":
+        return "Access Denied"
+
+    profile = staff_profile.query.filter_by(
+        user_id=selected_staff.id
+    ).first()
+
+    return render_template(
+        "staff_details.html",
+        selected_staff=selected_staff,
+        profile=profile
+    )
+
+@app.route("/staff_profile", methods=["GET", "POST"])
+def staff_profile_update():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_staff = user.query.get(session["user_id"])
+
+    if current_staff.role != "staff":
+        return "Access Denied"
+
+    profile = staff_profile.query.filter_by(
+        user_id=current_staff.id
+    ).first()
+
+    if request.method == "GET":
+        return render_template(
+            "staff_profile.html",
+            current_staff=current_staff,
+            profile=profile
+        )
+
+    if profile is None:
+        profile = staff_profile(
+            user_id=current_staff.id
+        )
+        db.session.add(profile)
+
+    profile.first_name = request.form["first_name"]
+    profile.last_name = request.form["last_name"]
+    profile.dob = datetime.strptime(
+        request.form["dob"], "%Y-%m-%d"
+    ).date() if request.form["dob"] else None
+    profile.gender = request.form["gender"]
+    profile.emergency_contact = request.form["emergency_contact"]
+    profile.blood_group = request.form["blood_group"]
+    profile.experience_years = int(request.form["experience_years"])
+
+    db.session.commit()
+
+    return redirect(url_for("staff_dash"))
+
 @app.route('/staff')
 def staff_dash():
 
@@ -216,6 +286,7 @@ def staff_dash():
         assigned_treks=assigned_treks,
         participant_count=participant_count
     )    
+
 
 @app.route("/staff_trek/<int:trek_id>/participants")
 def staff_participants(trek_id):
@@ -311,29 +382,6 @@ def staff_update_status(trek_id):
 
     return redirect(url_for("staff_dash"))
 
-@app.route("/staff_profile_update", methods=["GET", "POST"])
-def staff_profile_update():
-
-    if "user_id" not in session:
-        return redirect(url_for("login"))
-
-    current_staff = user.query.get(session["user_id"])
-
-    if current_staff.role != "staff":
-        return "Access Denied"
-
-    if request.method == "GET":
-        return render_template(
-            "staff_profile_update.html",
-            current_staff=current_staff
-        )
-
-    current_staff.name = request.form["name"]
-    current_staff.phone = request.form["phone"]
-
-    db.session.commit()
-
-    return redirect(url_for("staff_dash"))
 
 @app.route("/add_trek", methods=["GET","POST"])
 def add_trek():
