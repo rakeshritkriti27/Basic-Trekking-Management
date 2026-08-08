@@ -2,19 +2,28 @@
 
 {% block content %}
 
-<h2>Add Trek</h2>
+
+    <title>Add Trek</title>
+  </head>
+<body>  
+  
+<div class="row justify-content-center">
+    <div class="col-md-5"><h2 align="center">Add Trek</h2>
+        <div class="card shadow-sm p-4">
+
+
 
 <form method="POST">
 
-<label>Trek Name</label><br>
-<input type="text" name="name" required><br><br>
+<label class="form-label">Trek Name</label><br>
+<input type="text" name="name" class="form-control" required><br><br>
 
-<label>Location</label><br>
-<input type="text" name="location" required><br><br>
+<label class="form-label">Location</label><br>
+<input type="text" name="location" class="form-control" required><br><br>
 
-<label>Difficulty</label><br>
+<label class="form-label">Difficulty</label><br>
 
-<select name="difficulty">
+<select name="difficulty" class="form-control">
     <option>Easy</option>
     <option>Moderate</option>
     <option>Hard</option>
@@ -22,23 +31,23 @@
 
 <br><br>
 
-<label>Duration (Days)</label><br>
-<input type="number" name="duration"><br><br>
+<label class="form-label">Duration (Days)</label><br>
+<input type="number" name="duration" class="form-control"><br><br>
 
-<label>Available Slots</label><br>
-<input type="number" name="slots"><br><br>
+<label class="form-label">Available Slots</label><br>
+<input type="number" name="slots" class="form-control"><br><br>
 
-<label>Start Date</label><br>
-<input type="date" name="start_date"><br><br>
+<label class="form-label">Start Date</label><br>
+<input type="date" name="start_date" class="form-control"><br><br>
 
-<label>End Date</label><br>
-<input type="date" name="end_date"><br><br>
+<label class="form-label">End Date</label><br>
+<input type="date" name="end_date" class="form-control"><br><br>
 
-<label>Description</label><br>
-<textarea name="description"></textarea><br><br>
+<label class="form-label">Description</label><br>
+<textarea name="description" class="form-control"></textarea><br><br>
 
-<input type="submit" value="Create Trek">
+<input type="submit" value="Create Trek" class="btn btn-success">
 
 </form>
-
+</body>
 {% endblock %}

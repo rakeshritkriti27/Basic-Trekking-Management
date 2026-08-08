@@ -2,15 +2,22 @@
 
 {% block content %}
 
-<h2>Update Trek Status</h2>
+<div class="row justify-content-center">
+    <div class="col-md-5">
 
-<h3>{{ selected_trek.name }}</h3>
+<h2 align="center">Update Status</h2>
+
+
+        <div class="card shadow-sm p-4">
+
+
+<h3>Trek Name: {{ selected_trek.name }}</h3>
 
 <form method="POST">
 
-    <label>Status:</label>
+    <label class="form-label">Status:</label>
 
-    <select name="status">
+    <select name="status" class="form-control">
 
         <option value="Open">Open</option>
         <option value="Closed">Closed</option>
@@ -18,8 +25,9 @@
         <option value="Completed">Completed</option>
 
     </select>
+    <br>
 
-    <button type="submit">Update Status</button>
+    <button type="submit" class="btn btn-success btn-sm">Update Status</button>
 
 </form>
 

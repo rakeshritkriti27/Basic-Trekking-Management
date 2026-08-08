@@ -2,11 +2,11 @@
 
 {% block content %}
 
-<h2>Staff Details</h2>
+<h1>Staff Details</h1><br>
 
 <h3>Account Information</h3>
 
-<table border="1">
+<table border="1" class="table table-striped table-bordered">
 
 <tr>
     <th>User ID</th>
@@ -36,10 +36,10 @@
 </table>
 
 <br>
-
+<hr>
 <h3>Profile Information</h3>
 
-<table border="1">
+<table border="1" class="table table-striped table-bordered">
 
 <tr>
     <th>First Name</th>
@@ -80,6 +80,6 @@
 
 <br>
 
-<a href="{{ url_for('admin_dash') }}">Back to Admin Dashboard</a>
+<a href="{{ url_for('admin_dash') }}" class="btn btn-primary">Back to Admin Dashboard</a>
 
 {% endblock %}

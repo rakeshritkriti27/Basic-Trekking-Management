@@ -4,7 +4,7 @@
 
 <h2>My Bookings</h2>
 
-<table border="1">
+<table border="1" class="table table-striped table-bordered">
 
 <tr>
 <th>Booking ID</th>
@@ -26,7 +26,7 @@
 <td>{{ b.booking_status }}</td>
 <td>
    {% if b.booking_status != "Cancelled" %}
-    <a href="{{ url_for('cancel_booking', booking_id=b.id) }}">
+    <a href="{{ url_for('cancel_booking', booking_id=b.id) }}" class="btn btn-danger">
         Cancel
     </a>
 {% endif %}

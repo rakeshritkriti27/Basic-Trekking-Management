@@ -1,32 +1,37 @@
 {% extends "base.html" %}
 
 {% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 align="center">Trek Editing</h2>
+        <div class="card shadow-sm p-4">
 <form method="POST">
-Trek Name:<input
+<label class="form-label">Trek Name: </label><input
 type="text"
 name="name"
-value="{{ selected_trek.name }}"><br>
+value="{{ selected_trek.name }}" class="form-control"><br>
 
-Location: <input
+<label class="form-label">Location:</label> <input
 type="text"
 name="location"
-value="{{ selected_trek.location }}"><br>
+value="{{ selected_trek.location }}" class="form-control"><br>
 
-<label>Status</label>
+<label class="form-label">Status</label>
 
-<select name="status">
+<select name="status" class="form-control">
     <option value="Open" {% if selected_trek.status == "Open" %}selected{% endif %}>Open</option>
     <option value="Closed" {% if selected_trek.status == "Closed" %}selected{% endif %}>Closed</option>
     <option value="Ongoing" {% if selected_trek.status == "Ongoing" %}selected{% endif %}>Ongoing</option>
     <option value="Completed" {% if selected_trek.status == "Completed" %}selected{% endif %}>Completed</option>
 </select>
 
-Slots: <input
+<label class="form-label">Slots: </label> <input
 type="number"
 name="slots"
-value="{{ selected_trek.available_slots }}"><br>
+value="{{ selected_trek.available_slots }}" class="form-control"><br>
 
-Difficulty: <select name="difficulty">
+<label class="form-label">Difficulty: </label><select name="difficulty" class="form-control">
 
     <option value="Easy"
         {% if selected_trek.difficulty == "Easy" %}selected{% endif %}>
@@ -46,9 +51,9 @@ Difficulty: <select name="difficulty">
 </select>
 
 
-<label>Assign Staff</label>
+<label class="form-label">Assign Staff</label>
 
-<select name="staff_id">
+<select name="staff_id" class="form-control">
 
     <option value="">-- Select Staff --</option>
 
@@ -63,25 +68,25 @@ Difficulty: <select name="difficulty">
 
     {% endfor %}
 </select>
-Duration: <input
+<label class="form-label">Duration: </label><input
 type="number"
 name="duration"
-value="{{selected_trek.duration}}"><br>
+value="{{selected_trek.duration}}" class="form-control"><br>
 
 
-Start Date: <input
+<label>Start Date: </label><input
 type="date"
 name="start_date"
-value="{{selected_trek.start_date}}"><br>
+value="{{selected_trek.start_date}}" class="form-control"><br>
 
 
-End Date: <input
+<label>End Date: </label><input
 type="date"
 name="end_date"
-value="{{selected_trek.end_date}}"><br>
+value="{{selected_trek.end_date}}" class="form-control"><br>
 
-
-Description: <textarea name="description">{{ selected_trek.description }}</textarea><br>
-<input type="submit" value="Update Trek">
+<label class="form-label">Description: </label><br>
+<textarea name="description">{{ selected_trek.description }}</textarea><br>
+<input type="submit" value="Update Trek" class="btn btn-success">
 </form>
 {% endblock %}

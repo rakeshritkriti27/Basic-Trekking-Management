@@ -2,23 +2,29 @@
 
 {% block content %}
 
-<h2>Update Available Slots</h2>
 
-<h3>{{ selected_trek.name }}</h3>
+<div class="row justify-content-center">
+    <div class="col-md-5">
+
+<h2 align="center">Update Available Slots</h2>
+
+
+        <div class="card shadow-sm p-4">
+<h3>Trek Name: {{ selected_trek.name }}</h3>
 
 <form method="POST">
 
-    <label>Available Slots:</label>
+    <label class="form-label">Available Slots:</label>
 
     <input
         type="number"
         name="slots"
         value="{{ selected_trek.available_slots }}"
-        min="0"
+        min="0" class="form-control"
         required
     >
-
-    <button type="submit">Update Slots</button>
+<br>
+    <button type="submit" class="btn btn-success">Update Slots</button>
 
 </form>
 

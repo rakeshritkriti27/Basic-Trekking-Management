@@ -2,11 +2,11 @@
 
 {% block content %}
 
-<h2>Participants</h2>
+<h1>Participants</h1><hr>
 
 <h3>{{ selected_trek.name }}</h3>
 
-<table border="1">
+<table border="1" class="table table-striped table-bordered">
 
 <tr>
     <th>ID</th>
@@ -28,6 +28,6 @@
 
 </table>
 
-<a href="{{ url_for('staff_dash') }}">Back to Dashboard</a>
+<a href="{{ url_for('staff_dash') }}" class="btn btn-danger ">Back to Dashboard</a>
 
 {% endblock %}

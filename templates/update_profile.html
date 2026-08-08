@@ -2,21 +2,27 @@
 
 {% block content %}
 
-<h2>Update Profile</h2>
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        
+<h2 align="center">Update Profile</h2>
+        <div class="card shadow-sm p-4">
+
+
 
 <form method="POST">
 
-    <label>Name:</label>
-    <input type="text" name="name" value="{{ current_user.name }}" required>
+    <label class="form-label">Name:</label>
+    <input type="text" name="name" value="{{ current_user.name }}" class="form-control" required>
 
     <br><br>
 
-    <label>Phone:</label>
-    <input type="text" name="phone" value="{{ current_user.phone }}" required>
+    <label class="form-label">Phone:</label>
+    <input type="text" name="phone" value="{{ current_user.phone }}" class="form-control" required>
 
     <br><br>
 
-    <button type="submit">Update Profile</button>
+    <button type="submit" class="btn btn-success">Update Profile</button>
 
 </form>
 
