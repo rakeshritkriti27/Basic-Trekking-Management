@@ -1,118 +1,120 @@
-{% extends "base.html" %}
+    {% extends "base.html" %}
 
-{% block content %}
-<h1>Admin Dashboard</h1>
-<h3><a href="{{ url_for('add_trek') }}">
-    Add Trek</a></h3>
-<h3><a href="{{ url_for('booking_history') }}">
-View Booking History</a></h3>
-    
-<hr>
-<h2>Treks Statistics</h2>
-<i>Total Users:</i> {{ total_users }}<br>
+    {% block content %}
+    <h1>Admin Dashboard</h1>
+    <h3><a href="{{ url_for('add_trek') }}">
+        Add Trek</a></h3>
+    <h3><a href="{{ url_for('booking_history') }}">
+    View Booking History</a></h3>
+        
+    <hr>
+    <h2>Treks Statistics</h2>
+    <i>Total Users:</i> {{ total_users }}<br>
 
-<i>Total Staff:</i> {{ total_staff }}<br>
+    <i>Total Staff:</i> {{ total_staff }}<br>
 
-<i>Total Treks: </i>{{ total_treks }}<br>
+    <i>Total Treks: </i>{{ total_treks }}<br>
 
-<i>Total Bookings:</i> {{ total_bookings }}<br>
-<hr>
+    <i>Total Bookings:</i> {{ total_bookings }}<br>
+    <hr>
 
-<h2>All Treks</h2>
+    <h2>All Treks</h2>
 
 
-<form method="GET">
+    <form method="GET">
 
-    <input
-        type="text"
-        name="trek_search"
-        placeholder="Search Trek by Name or ID">
+        <input
+            type="text"
+            name="trek_search"
+            placeholder="Search Trek by Name or ID">
 
-    <input
-        type="submit"
-        value="Search Trek">
+        <input
+            type="submit"
+            value="Search Trek">
 
-</form>
+    </form>
 
-<br>
+    <br>
 
-<table border="1">
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Slots</th>
+            <th>Status</th>
+            <th>Staff</th>
+            <th>Edit</th>
+            <th>Delete</th>
+
+        </tr>
+
+        {% for t in all_treks %}
+        <tr>
+            <td>{{ t.id }}</td>
+            <td>{{ t.name }}</td>
+            <td>{{ t.location }}</td>
+            <td>{{ t.difficulty }}</td>
+            <td>{{ t.available_slots }}</td>
+            <td>{{ t.status }}</td>
+            <td>{{ staff_dict[t.id] }}</td>
+            <td><a href="{{ url_for('edit_trek', trek_id=t.id) }}">Edit</a></td>
+            <td><a href="{{ url_for('delete_trek', trek_id=t.id) }}">Delete</a></td> 
+            <!--for t in all_treks-->
+        </tr>
+        {% endfor %}
+
+
+    </table>
+    <hr>
+
+    <h2>Pending Staff Approval</h2>
+
+    <table border="1">
+
     <tr>
-        <th>ID</th>
         <th>Name</th>
-        <th>Location</th>
-        <th>Difficulty</th>
-        <th>Slots</th>
-        <th>Status</th>
-        <th>Staff</th>
-        <th>Edit</th>
-        <th>Delete</th>
-
+        <th>Email</th>
+        <th>Approve</th>
     </tr>
 
-    {% for t in all_treks %}
+    {% for s in pending_staff %}
+
     <tr>
-        <td>{{ t.id }}</td>
-        <td>{{ t.name }}</td>
-        <td>{{ t.location }}</td>
-        <td>{{ t.difficulty }}</td>
-        <td>{{ t.available_slots }}</td>
-        <td>{{ t.status }}</td>
-        <td>{{ staff_dict[t.id] }}</td>
-        <td><a href="{{ url_for('edit_trek', trek_id=t.id) }}">Edit</a></td>
-        <td><a href="{{ url_for('delete_trek', trek_id=t.id) }}">Delete</a></td> 
-        <!--for t in all_treks-->
+
+    <td>{{ s.name }}</td>
+    <td>{{ s.email }}</td>
+
+    <td>
+        <a href="{{ url_for('approve_staff', user_id=s.id) }}">
+            Approve
+        </a>
+    </td>
+
     </tr>
+
     {% endfor %}
 
-
-</table>
-<hr>
-
-<h2>Pending Staff Approval</h2>
-
-<table border="1">
-
-<tr>
-    <th>Name</th>
-    <th>Email</th>
-    <th>Approve</th>
-</tr>
-
-{% for s in pending_staff %}
-
-<tr>
-
-<td>{{ s.name }}</td>
-<td>{{ s.email }}</td>
-
-<td>
-    <a href="{{ url_for('approve_staff', user_id=s.id) }}">
-        Approve
-    </a>
-</td>
-
-</tr>
-
-{% endfor %}
-
-</table>
-<hr>
-<!-- MANAGE USERS-->
-<h2>Manage Users</h2>
+    </table>
+    <hr>
+    <!-- MANAGE USERS-->
+    <h2>Trekkers</h2>
 
 <form method="GET">
 
     <input
         type="text"
-        name="search"
-        placeholder="Search User">
+        name="trekker_search"
+        placeholder="Search Trekker by Name or ID">
 
     <input
         type="submit"
         value="Search">
 
-</form><br>
+</form>
+
+<br>
 
 <table border="1">
 
@@ -120,50 +122,96 @@ View Booking History</a></h3>
     <th>ID</th>
     <th>Name</th>
     <th>Email</th>
-    <th>Role</th>
+    <th>Phone</th>
     <th>Status</th>
     <th>Action</th>
 </tr>
 
-{% for u in all_users %}
+{% for u in all_trekkers %}
 
 <tr>
+    <td>{{ u.id }}</td>
+    <td>{{ u.name }}</td>
+    <td>{{ u.email }}</td>
+    <td>{{ u.phone }}</td>
+    <td>{{ u.status }}</td>
 
-<td>{{ u.id }}</td>
-<td>{{ u.name }}</td>
-<td>{{ u.email }}</td>
-<td>{{ u.role }}</td>
-<td>{{ u.status }}</td>
+    <td>
+        <a href="{{ url_for('toggle_user_status', user_id=u.id) }}">
 
-<td>
+            {% if u.status == "active" %}
+                Blacklist
+            {% else %}
+                Activate
+            {% endif %}
 
-{% if u.role != "admin" %}
-
-    <a href="{{ url_for('toggle_user_status', user_id=u.id) }}">
-
-        {% if u.status == "active" %}
-            Blacklist
-        {% else %}
-            Activate
-        {% endif %}
-
-    </a>
-
-{% else %}
-
-Admin
-
-{% endif %}
-
-</td>
-
+        </a>
+    </td>
 </tr>
 
 {% endfor %}
 
 </table>
 
-<br>
-<a href="{{ url_for('logout') }}">Logout</a>
 
-{% endblock %}
+<hr>
+
+
+<h2>Trek Staff</h2>
+
+<form method="GET">
+
+    <input
+        type="text"
+        name="staff_search"
+        placeholder="Search Staff by Name or ID">
+
+    <input
+        type="submit"
+        value="Search">
+
+</form>
+
+<br>
+
+<table border="1">
+
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for s in all_staff %}
+
+<tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.name }}</td>
+    <td>{{ s.email }}</td>
+    <td>{{ s.phone }}</td>
+    <td>{{ s.status }}</td>
+
+    <td>
+        <a href="{{ url_for('toggle_user_status', user_id=s.id) }}">
+
+            {% if s.status == "active" %}
+                Blacklist
+            {% else %}
+                Activate
+            {% endif %}
+
+        </a>
+    </td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+    <br>
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+    {% endblock %}

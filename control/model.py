@@ -14,14 +14,25 @@ class user(db.Model):
     #bookings=db.relationship("booking", backref="user")
     #assigned_treks=db.relationship("trek", backref="staff")
 
-
 class staff_profile(db.Model):
-    __tablename__="staff_profile"
-    id=db.Column(db.Integer(), primary_key=True, autoincrement=True )
-    user_id=db.Column(db.Integer(), db.ForeignKey('user.id'), unique=True, nullable=False )
-    experience_years=db.Column(db.Integer(), nullable=True)
-    assigned_trek_count=db.Column(db.Integer(), default=0)
-    status=db.Column(db.String(20), nullable=False)
+    __tablename__ = "staff_profile"
+
+    id = db.Column(db.Integer(), primary_key=True, autoincrement=True)
+
+    user_id = db.Column(
+        db.Integer(),
+        db.ForeignKey("user.id"),
+        unique=True,
+        nullable=False
+    )
+
+    first_name = db.Column(db.String(50), nullable=False)
+    last_name = db.Column(db.String(50), nullable=False)
+    dob = db.Column(db.Date(), nullable=True)
+    gender = db.Column(db.String(20), nullable=True)
+    emergency_contact = db.Column(db.String(15), nullable=True)
+    blood_group = db.Column(db.String(5), nullable=True)
+    experience_years = db.Column(db.Integer(), nullable=True)
 
 
 class trek(db.Model):

@@ -147,19 +147,32 @@ def admin_dash():
         else:
             staff_dict[t.id] = "Not Assigned"
 ### USER
-    search = request.args.get("search")
+    # TREKKERS
+    trekker_search = request.args.get("trekker_search")
 
-    if search:
+    if trekker_search:
 
-        if search.isdigit():
-            all_users = user.query.filter_by(id=int(search)).all()
-
+        if trekker_search.isdigit():
+            all_trekkers = user.query.filter_by(id=int(trekker_search),role="user").all()
         else:
-            all_users = user.query.filter(user.name.contains(search)).all()
+            all_trekkers = user.query.filter(user.name.contains(trekker_search),user.role == "user").all()
 
     else:
-        all_users = user.query.all()
+        all_trekkers = user.query.filter_by(role="user").all()
 
+
+# STAFF
+    staff_search = request.args.get("staff_search")
+
+    if staff_search:
+
+        if staff_search.isdigit():
+            all_staff = user.query.filter_by(id=int(staff_search),role="staff").all()
+        else:
+            all_staff = user.query.filter(user.name.contains(staff_search),user.role == "staff").all()
+
+    else:
+        all_staff = user.query.filter_by(role="staff").all()
 ####STATS
     total_users = user.query.filter_by(role="user").count()
     total_staff = user.query.filter_by(role="staff").count()
@@ -175,7 +188,7 @@ def admin_dash():
         total_staff=total_staff, 
         total_treks=total_treks, 
         total_bookings=total_bookings, 
-        all_users=all_users
+        all_trekkers=all_trekkers, all_staff=all_staff
     )
 
 @app.route('/staff')
