@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Update Available Slots</h2>
+
+<h3>{{ selected_trek.name }}</h3>
+
+<form method="POST">
+
+    <label>Available Slots:</label>
+
+    <input
+        type="number"
+        name="slots"
+        value="{{ selected_trek.available_slots }}"
+        min="0"
+        required
+    >
+
+    <button type="submit">Update Slots</button>
+
+</form>
+
+{% endblock %}

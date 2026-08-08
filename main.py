@@ -178,19 +178,149 @@ def admin_dash():
         all_users=all_users
     )
 
-
-@app.route('/staff')#staff
+@app.route('/staff')
 def staff_dash():
 
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    current_user = user.query.get(session["user_id"])
+    current_staff = user.query.get(session["user_id"])
 
-    if current_user.role != "staff":
+    if current_staff.role != "staff":
         return "Access Denied"
-    return render_template("staff_dash.html")
-    
+
+    assigned_treks = trek.query.filter_by(
+        staff_id=current_staff.id
+    ).all()
+
+    participant_count = {}
+
+    for t in assigned_treks:
+        participant_count[t.id] = booking.query.filter(booking.trek_id == t.id,booking.booking_status != "Cancelled").count()
+        
+    return render_template(
+        "staff_dash.html",
+        assigned_treks=assigned_treks,
+        participant_count=participant_count
+    )    
+
+@app.route("/staff_trek/<int:trek_id>/participants")
+def staff_participants(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_staff = user.query.get(session["user_id"])
+
+    if current_staff.role != "staff":
+        return "Access Denied"
+
+    selected_trek = trek.query.get_or_404(trek_id)
+
+    if selected_trek.staff_id != current_staff.id:
+        return "Access Denied"
+
+    participants = booking.query.filter(booking.trek_id == trek_id,booking.booking_status != "Cancelled").all()
+
+    participant_users = []
+
+    for b in participants:
+        u = user.query.get(b.users_id)
+        participant_users.append(u)
+
+    return render_template(
+        "staff_participants.html",
+        selected_trek=selected_trek,
+        participant_users=participant_users
+    )
+
+@app.route("/staff_update_slots/<int:trek_id>", methods=["GET", "POST"])
+def staff_update_slots(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_staff = user.query.get(session["user_id"])
+
+    if current_staff.role != "staff":
+        return "Access Denied"
+
+    selected_trek = trek.query.get_or_404(trek_id)
+
+    if selected_trek.staff_id != current_staff.id:
+        return "Access Denied"
+
+    if request.method == "GET":
+        return render_template(
+            "staff_update_slots.html",
+            selected_trek=selected_trek
+        )
+
+    selected_trek.available_slots = int(request.form["slots"])
+
+    db.session.commit()
+
+    return redirect(url_for("staff_dash"))
+
+@app.route("/staff_update_status/<int:trek_id>", methods=["GET", "POST"])
+def staff_update_status(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_staff = user.query.get(session["user_id"])
+
+    if current_staff.role != "staff":
+        return "Access Denied"
+
+    selected_trek = trek.query.get(trek_id)
+
+    if selected_trek.staff_id != current_staff.id:
+        return "Access Denied"
+
+    if request.method == "GET":
+        return render_template(
+            "staff_update_status.html",
+            selected_trek=selected_trek
+        )
+    selected_trek.status = request.form["status"]
+
+    if selected_trek.status == "Completed":
+
+        completed_bookings = booking.query.filter_by(trek_id=selected_trek.id,booking_status="Booked").all()
+     
+        selected_trek.available_slots=0
+
+        for b in completed_bookings:
+            b.booking_status = "Completed"
+
+    db.session.commit()
+
+    return redirect(url_for("staff_dash"))
+
+@app.route("/staff_profile_update", methods=["GET", "POST"])
+def staff_profile_update():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    current_staff = user.query.get(session["user_id"])
+
+    if current_staff.role != "staff":
+        return "Access Denied"
+
+    if request.method == "GET":
+        return render_template(
+            "staff_profile_update.html",
+            current_staff=current_staff
+        )
+
+    current_staff.name = request.form["name"]
+    current_staff.phone = request.form["phone"]
+
+    db.session.commit()
+
+    return redirect(url_for("staff_dash"))
 
 @app.route("/add_trek", methods=["GET","POST"])
 def add_trek():
@@ -441,15 +571,35 @@ def my_bookings():
         my_bookings=my_bookings,
         trek_dict=trek_dict
     )
-#admin booking history
 @app.route("/booking_history")
 def booking_history():
 
     all_bookings = booking.query.all()
 
+    user_dict = {}
+    trek_dict = {}
+
+    for b in all_bookings:
+
+        u = user.query.get(b.users_id)
+
+        if u:
+            user_dict[b.id] = u.name
+        else:
+            user_dict[b.id] = "Unknown"
+
+        t = trek.query.get(b.trek_id)
+
+        if t:
+            trek_dict[b.id] = t.name
+        else:
+            trek_dict[b.id] = "Unknown"
+
     return render_template(
         "booking_history.html",
-        all_bookings=all_bookings
+        all_bookings=all_bookings,
+        user_dict=user_dict,
+        trek_dict=trek_dict
     )
 #logout
 

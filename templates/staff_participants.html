@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Participants</h2>
+
+<h3>{{ selected_trek.name }}</h3>
+
+<table border="1">
+
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+</tr>
+
+{% for u in participant_users %}
+
+<tr>
+    <td>{{ u.id }}</td>
+    <td>{{ u.name }}</td>
+    <td>{{ u.email }}</td>
+    <td>{{ u.phone }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<a href="{{ url_for('staff_dash') }}">Back to Dashboard</a>
+
+{% endblock %}

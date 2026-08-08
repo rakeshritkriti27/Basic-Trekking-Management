@@ -24,12 +24,7 @@
 <td>{{ trek_dict[b.id] }}</td>
 <td>{{ b.booking_date }}</td>
 <td>{{ b.booking_status }}</td>
-<td>
-    {% if b.booking_status == "Booked" %}
-        <a href="{{ url_for('complete_booking', booking_id=b.id) }}">
-            Mark Completed
-        </a>
-    {% endif %}
+<td>{{ b.booking_status }}
 </td>
 <td>{{ b.payment_status }}</td>
 </tr>
