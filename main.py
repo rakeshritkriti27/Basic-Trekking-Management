@@ -511,7 +511,7 @@ def user_dash():
     difficulty = request.args.get("difficulty")
     location = request.args.get("location")
 
-    trek_query = trek.query.filter_by(status="Open")
+    trek_query = trek.query.filter(trek.status!="Completed")
 
     if difficulty:
         trek_query = trek_query.filter_by(difficulty=difficulty)
